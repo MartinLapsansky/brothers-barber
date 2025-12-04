@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb" // Or "postgresql", "mongodb", etc.
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  email       String        @unique
+  password    String // Hashed
+  name        String?
+  createdAt   DateTime      @default(now())
+  invitations Invitation[] // If admins create invitations
+  Reservation Reservation[]
+}
+
+model Invitation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  token         String   @unique // Unique token for the link
+  email         String? // Optional: Pre-fill email
+  expiresAt     DateTime
+  used          Boolean  @default(false)
+  createdBy     String? // User ID of admin who created it
+  createdByUser User?    @relation(fields: [createdBy], references: [id])
+}
+
+model Barber {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  reservations Reservation[] // Rezervácie pre tohto barbera
+
+  @@map("barbers")
+}
+
+model Reservation {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String    @db.ObjectId
+  barberId  String?   @db.ObjectId // Voliteľné, ak rezervácia je na konkrétneho barbera
+  date      DateTime
+  startTime DateTime
+  endTime   DateTime?
+  services  String[] // Pole služieb, napr. ["strih", "farbenie"]
+  notes     String?
+  status    String    @default("pending") // pending, confirmed, cancelled
+  createdAt DateTime  @default(now())
+
+  user   User    @relation(fields: [userId], references: [id])
+  barber Barber? @relation(fields: [barberId], references: [id])
+
+  @@index([date]) // Index pre rýchle query podľa dátumu (dôležité pre kalendár)
+  @@map("reservations")
+}

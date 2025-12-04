@@ -37,28 +37,27 @@
 }
 
 @theme{
-    --background-color: var(--background);
     --highlight: var(--highlight)
 }
 
 @theme inline {
-  --color-background: var(--background);
+  /*--color-background: var(--background);*/
 }
 
 body {
   font-family: 'Oswald', sans-serif;
-    background-color: #1A1A1A;
+    /*background-color: #1A1A1A;*/
 }
 
 p{
-    color: var(--text);
+    /*color: var(--text);*/
 }
 h1{
 }
 
 h2{
-    color: var(--text);
-    font-size: 2rem;
+    /*color: var(--highlight);*/
+    font-size: 5rem;
     font-weight: bold;
 }
 button{

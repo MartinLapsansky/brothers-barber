@@ -5,16 +5,22 @@ import {faBars, faTimes} from "@fortawesome/free-solid-svg-icons"
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome"
 import Image from "next/image";
 import logo from "../../app/assets/old-logo.png"
-
+import { useRouter, usePathname } from "next/navigation";
 
 const sections = ["Domov", "Barberi", "Galéria", "Služby", "Kontakt"]
 
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const router = useRouter();  // For navigation
+    const pathname = usePathname();  // Current page path
 
     const scrollTo = (id: string) => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({behavior: "smooth", block: "start"});
+        if (pathname === '/') {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({behavior: "smooth", block: "start"});
+        } else {
+            router.push(`/#${id}`);
+        }
         setIsMenuOpen(false);
     }
 
