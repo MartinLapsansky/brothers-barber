@@ -76,7 +76,7 @@ export default function Home() {
           Brother&apos;s Barber Shop
             <Image src={gucciHad} alt='had' width={70} height={60}/>
         </h1>
-          <Link href="/reservation"
+          <Link href="/auth/signin"
               className="inline-flex items-center justify-center rounded-full px-8 py-4
                        text-5xl sm:text-6xl font-semibold
                        text-black bg-[var(--highlight)] hover:bg-[#b8925f]

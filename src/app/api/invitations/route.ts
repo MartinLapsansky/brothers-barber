@@ -1,21 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Role } from "@prisma/client";
 import { randomUUID } from "crypto";
 import nodemailer from "nodemailer";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
 export async function POST(req: NextRequest) {
-  const { email } = await req.json();  // Admin sends email to invite
+  const session = await getServerSession(authOptions);
+
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
+  if (session.user.role !== Role.BARBER && session.user.role !== Role.SUPERADMIN) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  }
+
+  const { email } = (await req.json()) as { email?: string };
+  if (!email) return NextResponse.json({ message: "Email is required" }, { status: 400 });
 
   const token = randomUUID();
-  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);  // Expires in 24 hours
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
   await prisma.invitation.create({
-    data: { token, email, expiresAt },
+    data: { token, email, expiresAt, createdById: session.user.id },
   });
 
-  // Send email
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
