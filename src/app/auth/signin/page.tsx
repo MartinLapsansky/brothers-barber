@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import {getSession, signIn} from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function SignInPage() {
@@ -29,12 +29,20 @@ export default function SignInPage() {
       return;
     }
 
-    router.push(res.url ?? callbackUrl);
+    const session = await getSession();
+    const role = session?.user?.role;
+
+    if (role === "SUPERADMIN" || role === "ADMIN" || role === "BARBER") {
+      router.push("/admin/dashboard");
+      return;
+    }
+
+    router.push("/customer");
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center w-1/3 mx-auto">
-      <div className="bg-white p-8 rounded-lg shadow-md w-500">
+      <div className="bg-white p-8 mt-15 rounded-lg shadow-md w-500">
         <h1 className="text-3xl font-bold mb-6 text-center">
           Prihlásenie do rezervačného systému
         </h1>
@@ -70,9 +78,13 @@ export default function SignInPage() {
 
           {error && <p className="text-sm text-red-600">{error}</p>}
 
+            <a href="/auth/forgot-password" className="text-sm text-[var(--highlight)] hover:underline mb-2">
+              Zabudnuté heslo?
+            </a>
+
           <button
             type="submit"
-            className="w-full py-2 px-4 bg-[var(--highlight)] text-black font-semibold rounded-md hover:bg-[#b8925f] transition-colors"
+            className="mt-3 w-full py-2 px-4 bg-[var(--highlight)] text-black font-semibold rounded-md hover:bg-[#b8925f] transition-colors"
           >
             Prihlásiť sa
           </button>

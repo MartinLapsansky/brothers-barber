@@ -73,8 +73,8 @@ export default function Home() {
                     maskComposite: 'exclude',
                 } as React.CSSProperties}
             />
-          Brother&apos;s Barber Shop
-            <Image src={gucciHad} alt='had' width={70} height={60}/>
+          Brothers Barber Shop
+            <Image className='hidden md:block' src={gucciHad} alt='had' width={70} height={60}/>
         </h1>
           <Link href="/auth/signin"
               className="inline-flex items-center justify-center rounded-full px-8 py-4

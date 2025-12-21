@@ -23,7 +23,6 @@ import "swiper/css";
 import "swiper/css/autoplay";
 import "swiper/css/thumbs";
 import "swiper/css/navigation";
-import "swiper/css/pagination";
 
 // List of images (update paths if needed; assuming they are in public/assets for static serving)
 const images = [
@@ -70,36 +69,46 @@ const Gallery = () => {
                 </p>
             </div>
 
-            {/* Main Carousel */}
             <Swiper
-                modules={[Autoplay, Thumbs, Navigation, Pagination]}
-                spaceBetween={10}
-                slidesPerView={1}
-                autoplay={{ delay: 3000, disableOnInteraction: false }}
-                thumbs={{ swiper: thumbsSwiper }}
-                navigation
-                pagination={{ clickable: true }}
-                loop
-                autoHeight={true}
-                className="mb-4 rounded-lg shadow-lg w-200 bg-[#bda589]"
+              modules={[Autoplay, Thumbs, Navigation, Pagination]}
+              spaceBetween={12}
+              slidesPerView={1}
+              autoplay={{ delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+              thumbs={{ swiper: thumbsSwiper ?? undefined }}
+              navigation
+              watchOverflow
+              className="mb-4 w-full max-w-3xl rounded-lg bg-[#bda589] shadow-lg mx-auto"
             >
-                {images.map((src, index) => (
-                    <SwiperSlide key={index}>
-                        <div
-                            className="cursor-pointer relative"
-                            onClick={() => openModal(index)}
-                            aria-label={`Open full view of image ${index + 1}`}
-                        >
-                            <Image
-                                src={src}
-                                alt={`Gallery image ${index + 1}`}
-                                width={700}
-                                height={800}
-                                className="w-full h-150 object-contain rounded-lg"
-                            />
-                        </div>
-                    </SwiperSlide>
-                ))}
+              {images.map((src, index) => (
+                <SwiperSlide key={index}>
+                  <button
+                    type="button"
+                    className="relative block w-full overflow-hidden rounded-lg cursor-pointer"
+                    onClick={() => openModal(index)}
+                    aria-label={`Open full view of image ${index + 1}`}
+                  >
+                    <div className="relative w-full aspect-[4/5] sm:aspect-[16/10] bg-black/10">
+                      <Image
+                        src={src}
+                        alt={`Gallery image ${index + 1}`}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 768px"
+                        className="object-contain"
+                        priority={index === 0}
+                      />
+                    </div>
+
+                    <style jsx global>{`
+                      @media (max-width: 640px) {
+                        .swiper-button-prev,
+                        .swiper-button-next {
+                          display: none !important;
+                        }
+                      }
+                    `}</style>
+                  </button>
+                </SwiperSlide>
+              ))}
             </Swiper>
 
             {/* Full-Screen Modal Carousel */}
@@ -137,6 +146,7 @@ const Gallery = () => {
                 </div>
             )}
         </div>
+
     );
 };
 

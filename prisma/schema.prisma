@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,22 +6,18 @@ datasource db {
   provider = "postgresql"
 }
 
-enum Role{
-  SUPERADMIN
-  ADMIN
-  BARBER
-  CUSTOMER
-}
-
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
-  email        String        @unique
-  password     String
-  name         String?
-  role         Role          @default(CUSTOMER)
-  createdAt    DateTime      @default(now())
-  invitations  Invitation[]
-  reservations Reservation[]
+  id                String        @id @default(uuid()) @db.Uuid
+  email             String        @unique
+  password          String
+  name              String?
+  role              Role          @default(CUSTOMER)
+  createdAt         DateTime      @default(now())
+  resetToken        String?       @unique
+  resetTokenExpires DateTime?
+  invitations       Invitation[]
+  reservations      Reservation[]
+  barber            Barber?
 }
 
 model Invitation {
@@ -31,9 +26,8 @@ model Invitation {
   email       String
   expiresAt   DateTime
   used        Boolean  @default(false)
-
-  createdById String? @db.Uuid
-  createdBy   User?   @relation(fields: [createdById], references: [id])
+  createdById String?  @db.Uuid
+  createdBy   User?    @relation(fields: [createdById], references: [id])
 
   @@index([createdById])
 }
@@ -41,6 +35,8 @@ model Invitation {
 model Barber {
   id           String        @id @default(uuid()) @db.Uuid
   name         String
+  userId       String        @unique @db.Uuid
+  user         User          @relation(fields: [userId], references: [id])
   reservations Reservation[]
 
   @@map("barbers")
@@ -53,17 +49,22 @@ model Reservation {
   date      DateTime
   startTime DateTime
   endTime   DateTime?
-
-  services  String[]  @db.Text
+  services  String[]
   notes     String?
   status    String    @default("pending")
   createdAt DateTime  @default(now())
-
-  user   User    @relation(fields: [userId], references: [id])
-  barber Barber? @relation(fields: [barberId], references: [id])
+  barber    Barber?   @relation(fields: [barberId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
 
   @@index([date])
   @@index([userId])
   @@index([barberId])
   @@map("reservations")
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  BARBER
+  CUSTOMER
 }

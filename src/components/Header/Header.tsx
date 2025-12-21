@@ -1,11 +1,11 @@
 "use client"
 
-import React, {useState} from "react"
+import React, {useEffect, useState} from "react"
 import {faBars, faTimes} from "@fortawesome/free-solid-svg-icons"
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome"
 import Image from "next/image";
 import logo from "../../app/assets/old-logo.png"
-import { useRouter, usePathname } from "next/navigation";
+import {useRouter, usePathname} from "next/navigation";
 
 const sections = ["Domov", "Barberi", "Galéria", "Služby", "Kontakt"]
 
@@ -13,6 +13,7 @@ export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const router = useRouter();  // For navigation
     const pathname = usePathname();  // Current page path
+    const [isScrolled, setIsScrolled] = useState(false);
 
     const scrollTo = (id: string) => {
         if (pathname === '/') {
@@ -24,16 +25,33 @@ export default function Header() {
         setIsMenuOpen(false);
     }
 
+    useEffect(() => {
+        const thresholdPx = 40;
+
+        const onScroll = () => {
+            setIsScrolled(window.scrollY > thresholdPx);
+        };
+
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
+
     return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {/* background layer with transparency */}
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-60 pointer-events-none"
-        style={{ backgroundImage: "url('/background-header.png')" }}
-        aria-hidden="true"
-      />
-      {/* content layer */}
-      <div className="relative flex justify-between h-45 w-full shadow-md">
+       {/*background layer with transparency */}
+        <div
+            className={`absolute inset-0 bg-cover bg-center pointer-events-none transition-opacity duration-300 ${
+                isScrolled ? "opacity-90" : "opacity-0"
+            }`}
+            style={{ backgroundImage: "url('/background-header.png')" }}
+            aria-hidden="true"
+        />
+
+        {/* content layer */}
+      <div className="relative flex justify-between w-full shadow-md">
         <div className="flex justify-between w-full container mx-auto px-4 py-4">
           <div className="flex items-center md justify-between w-full:flex w-full">
             <div className="flex text-2xl font-bold">
@@ -48,6 +66,7 @@ export default function Header() {
                   width={150}
                   height={150}
                   className="block rounded-full object-cover"
+                  onClick={() => router.push("/")}
                 />
                 <span
                   className="pointer-events-none absolute inset-0 rounded-full

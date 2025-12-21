@@ -1,75 +1,41 @@
-"use client";
+import { redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
+import { Role } from "@prisma/client";
+import { authOptions } from "@/lib/auth";
+import { LogoutButton } from "@/components/LogoutButton";
+import Link from "next/link";
+import {InviteForm} from "@/components/invitation-form";
 
-import { useState } from "react";
-import { useSession } from "next-auth/react";
+export default async function AdminInvitationsPage() {
+  const session = await getServerSession(authOptions);
 
-export default function AdminInvitationsPage() {
-  const { data: session, status } = useSession();
-  const role = (session?.user as any)?.role as string | undefined;
-
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState<string>("");
-  const [error, setError] = useState<string>("");
-
-  const canInvite = role === "SUPERADMIN" || role === "BARBER";
-
-  const handleInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMessage("");
-    setError("");
-
-    const res = await fetch("/api/invitations", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data?.message ?? "Nepodarilo sa odoslať pozvánku.");
-      return;
-    }
-
-    setMessage("Pozvánka odoslaná.");
-    setEmail("");
-  };
-
-  if (status === "loading") return <p>Načítavam...</p>;
-
-  if (!session?.user) {
-    return <p>Musíš byť prihlásený.</p>;
+  if (!session?.user?.id) {
+    redirect("/auth/signin?callbackUrl=%2Fadmin%2Finvitations");
   }
 
-  if (!canInvite) {
-    return <p>Nemáš oprávnenie posielať pozvánky.</p>;
+  const role = session.user.role;
+  const allowed = role === Role.SUPERADMIN || role === Role.ADMIN || role === Role.BARBER;
+
+  if (!allowed) {
+    redirect("/customer");
   }
 
   return (
-    <div className="max-w-md mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Pozvať zákazníka</h1>
+    <div className="max-w-md mx-auto p-6 mt-50 space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Pozvať zákazníka</h1>
+        <LogoutButton callbackUrl="/auth/signin" />
+      </div>
 
-      <form onSubmit={handleInvite} className="space-y-3">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Email zákazníka</label>
-          <input
-            type="email"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
+      <p className="text-sm text-gray-600">
+        Prihlásený: <strong>{session.user.email}</strong> ({String(session.user.role)})
+      </p>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {message && <p className="text-sm text-green-700">{message}</p>}
+      <InviteForm />
 
-        <button
-          type="submit"
-          className="w-full py-2 px-4 bg-[var(--highlight)] text-black font-semibold rounded-md"
-        >
-          Odoslať pozvánku
-        </button>
-      </form>
+      <Link className="underline text-sm" href="/admin/dashboard">
+        Späť na dashboard
+      </Link>
     </div>
   );
 }

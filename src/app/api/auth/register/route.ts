@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token");
@@ -22,6 +21,10 @@ export async function POST(req: NextRequest) {
 
   if (!body.token || !body.password) {
     return NextResponse.json({ message: "Missing token or password" }, { status: 400 });
+  }
+
+  if (body.password.length < 8){
+      return NextResponse.json({ message: "Password must be at least 8 characters long" }, { status: 400 });
   }
 
   const invitation = await prisma.invitation.findUnique({ where: { token: body.token } });

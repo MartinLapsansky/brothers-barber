@@ -27,13 +27,11 @@
   text-shadow: 0 2px 8px rgba(0,0,0,0.35);
 }
 
-
-
 :root {
     --background: #1A1A1A;
     --highlight: #C6A477;
     --text: #FFFFFF;
-    --muted: #333333,
+    --muted: #333333;
 }
 
 @theme{
@@ -47,6 +45,16 @@
 body {
   font-family: 'Oswald', sans-serif;
     /*background-color: #1A1A1A;*/
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* ak máš v body margin, zruš ho */
+body {
+  margin: 0;
 }
 
 p{

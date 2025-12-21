@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
 import { randomUUID } from "crypto";
 import nodemailer from "nodemailer";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-
-const prisma = new PrismaClient();
+import {prisma} from "@/lib/prisma";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -14,7 +13,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  if (session.user.role !== Role.BARBER && session.user.role !== Role.SUPERADMIN) {
+  if (session.user.role !== Role.BARBER && session.user.role !== Role.SUPERADMIN && session.user.role !== Role.ADMIN) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
@@ -36,7 +35,7 @@ export async function POST(req: NextRequest) {
   await transporter.sendMail({
     from: process.env.EMAIL_USER,
     to: email,
-    subject: "Pozvánka na registráciu",
+    subject: "Pozvánka na registráciu - Brothers barber PP",
     text: `Kliknite na tento link na registráciu: ${process.env.NEXT_PUBLIC_SITE_URL}/auth/register?token=${token}`,
   });
 

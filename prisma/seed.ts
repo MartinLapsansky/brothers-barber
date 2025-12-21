@@ -1,11 +1,10 @@
 import bcrypt from "bcryptjs";
-import {PrismaClient, Role} from "@prisma/client";
-
-const prisma = new PrismaClient()
+import { Role } from "@prisma/client";
+import { prisma } from "../src/lib/prisma";
 
 async function main(){
-    const email = process.env.SUPERADMIN_EMAIL
-    const password = process.env.SUPERADMIN_PASSWORD
+    const email = "martin.lapsa2@gmail.com"
+    const password = "Harmonika223"
 
     if (!email || !password) {
         throw new Error("SUPERADMIN_EMAIL and SUPERADMIN_PASSWORD environment variables must be set")
@@ -23,11 +22,13 @@ async function main(){
             email,
             password: hashed,
             role: Role.SUPERADMIN,
-            name: "SuperAdmin"
+            name: "SuperAdmin",
+            resetToken: null,
+            resetTokenExpires: null
         }
     })
 }
 
-main().finally(() => {
-    prisma.$disconnect()
-})
+main().finally(async () => {
+  await prisma.$disconnect();
+});
