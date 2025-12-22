@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
-import { prisma } from "../src/lib/prisma";
+import {prisma} from "@/lib/prisma";
 
 async function main(){
-    const email = "martin.lapsa2@gmail.com"
+    const email = "ytbtelkac2@gmail.com"
     const password = "Harmonika223"
 
     if (!email || !password) {
@@ -21,8 +21,8 @@ async function main(){
         data: {
             email,
             password: hashed,
-            role: Role.SUPERADMIN,
-            name: "SuperAdmin",
+            role: Role.BARBER,
+            name: "Barber",
             resetToken: null,
             resetTokenExpires: null
         }

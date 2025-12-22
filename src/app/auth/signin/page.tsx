@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {getSession, signIn} from "next-auth/react";
+import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function SignInPage() {
@@ -29,15 +29,16 @@ export default function SignInPage() {
       return;
     }
 
-    const session = await getSession();
-    const role = session?.user?.role;
+    const me = await fetch("/api/auth/me", { cache: "no-store" }).then(r => r.json()).catch(() => null);
+    const role = me?.user?.role as string | undefined;
+
+    console.log("rola",role)
 
     if (role === "SUPERADMIN" || role === "ADMIN" || role === "BARBER") {
       router.push("/admin/dashboard");
-      return;
+    } else {
+      router.push("/customer");
     }
-
-    router.push("/customer");
   };
 
   return (

@@ -1,11 +1,11 @@
 import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
-import { prisma } from "../src/lib/prisma";
+import { prisma } from "@/lib/prisma";
 
 async function main(){
-    const email = "ytbtelkac2@gmail.com"
-    const password = "martin123"
-    const barberName = "Jergi"
+    const email = "videomix222@gmail.com"
+    const password = "Harmonika223"
+    const barberName = "Erik"
 
     const barberUser = await prisma.user.upsert({
         where: { email },

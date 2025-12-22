@@ -16,8 +16,8 @@ model User {
   resetToken        String?       @unique
   resetTokenExpires DateTime?
   invitations       Invitation[]
-  reservations      Reservation[]
   barber            Barber?
+  reservations      Reservation[]
 }
 
 model Invitation {

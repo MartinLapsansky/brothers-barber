@@ -18,6 +18,24 @@ export async function GET(req: NextRequest) {
     const barberId = searchParams.get("barberId");
     const dateStr = searchParams.get("date");
 
+    // If no params are provided, return reservations for current user
+    if (!barberId && !dateStr) {
+        const session = await getServerSession(authOptions);
+        if (!session?.user?.id) {
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+
+        const reservations = await prisma.reservation.findMany({
+            where: { userId: session.user.id },
+            include: {
+                barber: { include: { user: { select: { name: true, email: true } } } },
+            },
+            orderBy: [{ date: "desc" }, { startTime: "desc" }],
+        });
+
+        return NextResponse.json({ reservations });
+    }
+
     if (!barberId || !dateStr) {
         return NextResponse.json({ message: "Missing barberId or date" }, { status: 400 });
     }
@@ -194,3 +212,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ reservation: created });
 }
+
+
+
